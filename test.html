@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+      body { font-family: 'Kanit', sans-serif; background-color: #f3f4f6; }
+      .pea-purple { background-color: #6c2d91; } /* สีม่วง PEA */
+      .card { background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    </style>
+  </head>
+  <body>
+    <nav class="pea-purple p-4 text-white shadow-lg">
+      <div class="container mx-auto flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <img src="https://www.pea.co.th/Portals/0/logo_pea_white.png" alt="PEA Logo" class="h-10">
+          <h1 class="text-xl font-bold">ระบบรายงานข้อมูลแดชบอร์ด</h1>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container mx-auto p-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <div class="card p-6">
+          <h2 class="text-lg font-semibold mb-4 text-gray-700">รายการข้อมูลล่าสุด</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left" id="dataTable">
+              <thead>
+                <tr class="border-b">
+                  <th class="pb-2">หัวข้อ</th>
+                  <th class="pb-2 text-right">จำนวน</th>
+                </tr>
+              </thead>
+              <tbody class="text-gray-600">
+                </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card p-6 flex flex-col items-center">
+          <h2 class="text-lg font-semibold mb-4 text-gray-700">สัดส่วนข้อมูล (Pie Chart)</h2>
+          <div class="w-full max-w-[350px]">
+            <canvas id="myPieChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <script>
+      // ดึงข้อมูลจาก Apps Script
+      google.script.run.withSuccessHandler(drawDashboard).getSheetData();
+
+      function drawDashboard(data) {
+        const labels = [];
+        const values = [];
+        const tableBody = document.querySelector('#dataTable tbody');
+
+        // ข้าม Header แถวแรก เริ่มวนลูปข้อมูล
+        for (let i = 1; i < data.length; i++) {
+          labels.push(data[i][0]); // สมมติคอลัมน์ A เป็นชื่อ
+          values.push(data[i][1]); // สมมติคอลัมน์ B เป็นตัวเลข
+          
+          // เติมตาราง
+          tableBody.innerHTML += `
+            <tr class="border-b">
+              <td class="py-2">${data[i][0]}</td>
+              <td class="py-2 text-right font-semibold">${data[i][1].toLocaleString()}</td>
+            </tr>`;
+        }
+
+        // สร้างกราฟวงกลม
+        const ctx = document.getElementById('myPieChart').getContext('2d');
+        new Chart(ctx, {
+          type: 'pie',
+          data: {
+            labels: labels,
+            datasets: [{
+              data: values,
+              backgroundColor: ['#6c2d91', '#9b59b6', '#d1add5', '#4a148c', '#e1bee7'],
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { position: 'bottom' }
+            }
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
